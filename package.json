@@ -1,0 +1,35 @@
+{
+  "name": "sinhala-news-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "tokens": "node --no-warnings scripts/build-tokens.ts",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check:env": "node scripts/check-env.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "country-flag-icons": "^1.6.20",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2",
+    "satori": "^0.67.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

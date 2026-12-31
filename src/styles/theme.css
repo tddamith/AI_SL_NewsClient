@@ -1,0 +1,132 @@
+/*
+ * The Figma look (hopeofanewera.org) on the component layout in components.css: black top bar with a brand line, square logo,
+ * white sticky menu with a pink current item, boxes with a hairline border, brand title tabs on a black rule, yellow rank tabs,
+ * red "more" links, black footer with a brand strip. Colours come from tokens.css, so dark mode follows.
+ */
+:root { --bleed: calc(50% - 50vw); --bleed-pad: calc(50vw - 50%); --pink: #ffdfea; --nav-ink: #421827; --nav-on: #f0c3d2; --nav-on-ink: #a00840; --read: #d0131a; }
+@media (prefers-color-scheme: dark) { :root:not(.light) { --pink: #2c1520; --nav-ink: #f8f3f5; --nav-on: #5a1230; --nav-on-ink: #fff; --read: #ff7b80; } }
+:root.dark { --pink: #2c1520; --nav-ink: #f8f3f5; --nav-on: #5a1230; --nav-on-ink: #fff; --read: #ff7b80; }
+
+/* Sinhala has no capitals or italics, and letter spacing pulls its joined letters apart. */
+.tl-page, .tl-page * { letter-spacing: normal !important; text-transform: none !important; font-style: normal !important; }
+
+.tl-page { min-height: 100%; background: linear-gradient(var(--pink), transparent) 0 240px / 100% 620px no-repeat; }
+
+/* ---------- Header ---------- */
+.tl-topbar { margin-inline: var(--bleed); padding: 0 var(--bleed-pad); min-height: 45px; background: #000; color: #fff; border-bottom: 5px solid var(--tl-brand); font: 500 14px/1.4 var(--font-kodchasan), var(--tl-font-sans); }
+.tl-masthead { margin-inline: var(--bleed); padding: 18px var(--bleed-pad); background: var(--tl-paper); }
+.tl-logo { display: block; line-height: 0; }
+.tl-mast-box { gap: 8px; }
+.tl-mast-box .tl-logo { margin-top: -40px; position: relative; z-index: 2; }
+.tl-mast-date { font: 600 15px/1.5 var(--tl-font-sans); color: var(--tl-ink); }
+.tl-mast-left strong { font: 700 20px/1.4 var(--tl-font-display); color: var(--tl-brand-ink); }
+.tl-mast-stat-num, .tl-trending-rank, .tl-trend-rank, .tl-world-rank, .tl-world-stats dd { font-family: var(--font-michroma), var(--tl-font-sans); }
+.tl-mast-stat-num { border-radius: 0; background: var(--tl-trend); color: var(--tl-brand-ink); }
+
+.tl-nav { position: sticky; top: 0; z-index: 40; margin-inline: var(--bleed); padding: 0 var(--bleed-pad); background: var(--tl-paper); border-block: 1px solid var(--tl-rule-soft); }
+.tl-nav-list { gap: 4px; }
+.tl-nav-list a { padding: 10px 12px; font: 700 16px/1.4 var(--tl-font-display); color: var(--nav-ink); }
+.tl-nav-list a:hover { background: var(--tl-paper-raised); color: var(--tl-brand-ink); }
+.tl-nav-list a[aria-current="page"], .tl-menu-panel a[aria-current="page"] { background: var(--nav-on); color: var(--nav-on-ink); }
+
+.tl-sample-note { margin: 16px 0 0; padding: 8px 14px; background: #fff6bf; color: #000; font: 400 14px/1.5 var(--tl-font-sans); }
+.tl-ticker-wrap { padding-top: 14px; }
+.tl-ticker-band { padding: 0; background: #000; border-radius: 0; gap: 12px; }
+.tl-ticker-label { align-self: stretch; border-radius: 0; background: #e00000; color: #fff; padding: 8px 16px; font: 700 15px/1.4 var(--tl-font-display); }
+.tl-ticker-item, .tl-ticker-item:hover { background: none; color: #fff; padding: 6px 10px; font: 500 15px/1.4 var(--tl-font-sans); }
+.tl-ticker-item:hover > span:first-child { text-decoration: underline; }
+.tl-ticker-track li + li { border-left: 1px solid #5f595c; }
+.tl-ticker .tl-chip { background: var(--tl-brand); color: #fff; border-radius: 0; font-family: var(--tl-font-sans); }
+
+/* ---------- Boxes and title tabs ---------- */
+.tl-section, .tl-lead-3, .tl-split > *, .tl-article-grid > * { min-width: 0; }
+.tl-section { margin-top: 24px; padding: 14px; background: var(--tl-paper); border: 1px solid var(--tl-rule-soft); }
+.tl-split, .tl-article-grid { gap: 24px; }
+.tl-split-rule > :last-child { border-left: 0; padding-left: 0; }
+.tl-section-head, .tl-section > .tl-section-head { align-items: flex-end; padding: 0; border: 0; border-bottom: 3px solid var(--tl-ink); }
+.tl-section-head .tl-section-title, .tl-trending-title, .tl-fixtures-title, .tl-sources-title, .tl-sidenav-title, .tl-facts-title {
+  justify-self: start; width: fit-content; margin: 0; padding: 4px 14px; border: 0; background: var(--tl-brand); color: #fff; font: 700 20px/1.45 var(--tl-font-display);
+}
+.tl-section-title .tl-em, .tl-trending-title em, .tl-fixtures-title em { font: inherit; color: inherit; }
+.tl-trending, .tl-sidenav, .tl-facts, .tl-sources { padding: 14px; background: var(--tl-paper); border: 1px solid var(--tl-rule-soft); }
+.tl-trending-title { position: relative; }
+.tl-trending > ol { border-top: 3px solid var(--tl-ink); margin-top: calc(-1 * var(--tl-space-4)); padding-top: 14px; }
+.tl-em { font-family: var(--tl-font-display); color: var(--tl-brand-ink); }
+
+/* ---------- Stories ---------- */
+.tl-kicker { border-radius: 0; font: 600 13px/1.4 var(--tl-font-sans); }
+.tl-card-title, .tl-card-title a { font-family: var(--tl-font-display); font-weight: 700; }
+.tl-card-title a:hover, .tl-hero-title a:hover, .tl-trending-item:hover, .tl-trend-headline:hover { color: var(--tl-brand-ink); text-decoration: none; }
+.tl-card-date, .tl-trending-meta, .tl-byline-date { font: 500 13px/1.5 var(--font-kodchasan), var(--tl-font-sans); }
+.tl-hero-title { font-weight: 700; }
+.tl-page .tl-btn { border-radius: 0; font-family: var(--tl-font-display); font-weight: 700; }
+.tl-page .tl-btn-solid { background: #000; color: #fff; }
+.tl-page .tl-btn-solid:hover { background: var(--tl-brand); }
+.tl-page .tl-btn-link { color: var(--read); text-decoration: underline; text-underline-offset: 4px; font-size: 16px; }
+.tl-trending.is-ranked li { padding-inline: 6px; }
+.tl-trending.is-ranked li:hover { background: var(--tl-trend); }
+.tl-trending-rank, .tl-trending li:first-child .tl-trending-rank { border-radius: 0; background: var(--tl-trend); color: var(--tl-brand-ink); font-size: 13px; }
+.tl-sub { border-radius: 0; background: var(--tl-sport); }
+.tl-share { border-radius: 0; }
+.tl-feed-block { padding: 14px; background: var(--tl-paper); border: 1px solid var(--tl-rule-soft); }
+.tl-feedhead { border-bottom: 3px solid var(--tl-ink); }
+
+/* ---------- Footer ---------- */
+.tl-footer { display: block; margin: 64px var(--bleed) 0; padding: 0; background: #000; color: #fff; border-radius: 0; }
+.tl-footer-main { display: flex; align-items: center; gap: 48px; padding: 32px var(--bleed-pad); }
+.tl-footer ul { gap: 8px 28px; }
+.tl-footer a { font-size: 16px; opacity: 1; }
+.tl-footer p { padding: 24px var(--bleed-pad); background: #c40a4b; color: #fff; font-size: 14px; opacity: 1; }
+
+@media (max-width: 760px) {
+  .tl-topbar { display: flex; padding-inline: 16px; font-size: 13px; }
+  .tl-topbar span { display: none; }
+  .tl-masthead { padding: 8px 16px; }
+  .tl-mast-box .tl-logo { margin-top: -22px; }
+  .tl-mast-box .tl-logo img { width: 72px !important; }
+  .tl-nav { padding-inline: 8px; }
+  .tl-nav-list { justify-content: flex-start; }
+  .tl-nav-list a { font-size: 15px; padding-inline: 10px; }
+  .tl-footer-main { flex-direction: column; align-items: flex-start; gap: 20px; padding-inline: 16px; }
+  .tl-footer p { padding-inline: 16px; }
+}
+
+/* The layout sheet sets some of these inside a more specific block, so they are repeated here at the same weight. */
+.tl-page .tl-ticker-item, .tl-page .tl-ticker-item > * { color: #fff; }
+.tl-page .tl-hero-center .tl-btn-link { background: #000; color: #fff; border-radius: 0; text-decoration: none; }
+.tl-page .tl-hero-center .tl-btn-link:hover { background: var(--tl-brand); }
+.tl-page .tl-trend-headline { font-weight: 700; }
+.tl-page .tl-feedhead { padding-bottom: 10px; }
+.tl-page .tl-feedhead-title { font: 700 20px/1.4 var(--tl-font-display); }
+.tl-page .tl-rewind-cta, .tl-page .tl-rewind-cta:hover { color: #000; font-family: var(--tl-font-display); font-weight: 700; border-radius: 0; }
+.tl-page .tl-rewind-slim-cta { color: #000; font-family: var(--tl-font-display); font-weight: 700; }
+.tl-page .tl-rewind-cta-ghost, .tl-page .tl-rewind-cta-ghost:hover { color: #fff; }
+.tl-rewind-slim .tl-rewind-tag { align-self: center; }
+.tl-rewind-tile-bars { left: auto; width: 34%; top: 48px; }
+.tl-crumbs-nav { padding-top: 16px; }
+.tl-page .tl-statement { font-weight: 700; }
+.tl-page .tl-statement-sm { font-size: 40px; }
+.tl-page .tl-note { line-height: 1.65; }
+.tl-page .tl-prose, .tl-page .tl-prose > p:first-child { font-family: var(--tl-font-sans); line-height: 1.8; }
+.tl-page .tl-prose > p:first-child { font-size: 20px; }
+.tl-page .tl-prose h2, .tl-page .tl-article-title { font-weight: 700; }
+
+.tl-page .tl-ticker-sport .tl-ticker-band { background: #000; }
+.tl-page .tl-world-cats button, .tl-page .tl-world-pager button, .tl-page .tl-world-times, .tl-page .tl-world-times button { border-radius: 0; }
+.tl-page .tl-world-rank, .tl-page .tl-trend-rank { font-size: 20px; line-height: 1.6; }
+.tl-page .tl-world-stats dd { font-size: 28px; line-height: 1.4; }
+.tl-wx-day { grid-template-columns: 104px 24px 72px minmax(0, 1fr) 56px; }
+
+/* The header and footer bands are full width: line their contents up with the page column. */
+.tl-footer-main, .tl-footer p { padding-inline: max(var(--tl-space-6), calc((100vw - var(--tl-container-max)) / 2 + var(--tl-space-6))); }
+
+@media (max-width: 760px) {
+  .tl-footer-main, .tl-footer p { padding-inline: 16px; }
+  .tl-page .tl-statement { font-size: 40px !important; line-height: 1.35; }
+  .tl-page .tl-statement-sm { font-size: 30px !important; }
+  .tl-page .tl-lead-box { grid-template-columns: minmax(0, 1fr) !important; padding: 14px !important; gap: 14px !important; }
+  .tl-section-head { flex-wrap: wrap; row-gap: 6px; }
+  .tl-section-head .tl-section-title { font-size: 19px; }
+  .tl-wx-day { grid-template-columns: minmax(0, 1fr) 24px 72px 56px; }
+  .tl-wx-bar { display: none; }
+}

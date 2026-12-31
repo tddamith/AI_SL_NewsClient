@@ -1,0 +1,144 @@
+/*
+ * The Figma look on the admin screens (BuzzWhy's admin layout in components.css): black sidebar with the square logo and a pink
+ * current item, white boxes on a pink fade, brand title tabs on a black rule, yellow highlights, square corners.
+ * Everything is under .tl-admin (src/app/dashboard/layout.tsx) or .tl-login, so public pages are never touched.
+ */
+.tl-admin { min-height: 100vh; background: linear-gradient(var(--pink), transparent) 0 0 / 100% 520px no-repeat; font-size: 15px; line-height: 1.6; }
+.tl-admin { --tl-trend: #ffe306; } /* the same yellow in dark mode: these highlights always carry black text */
+.tl-admin :is(.tl-kw-badge-commercial, .tl-badge-trend) { color: #000; }
+.tl-admin :is(.tl-da-danger, .tl-st-danger h2) { color: var(--read); }
+.tl-admin .tl-pc-tags { color: var(--tl-brand-ink); }
+.tl-admin .tl-dq-badge { font-weight: 700; }
+.tl-admin .tl-cal-cell[data-today="true"] > a { color: #000; }
+.tl-admin em, .tl-login em { font-style: normal; color: var(--tl-brand-ink); }
+.tl-adm-sample { margin: 0; padding: 8px 32px; background: #fff6bf; color: #000; font: 500 14px/1.5 var(--tl-font-sans); }
+
+/* ---------- Sidebar ---------- */
+.tl-admin .tl-adm { background: linear-gradient(#000, #000) 0 0 / 248px 100% no-repeat; }
+.tl-admin .tl-adm-side { padding: 0 0 24px; background: #000; color: #fff; border-top: 5px solid var(--tl-brand); }
+.tl-admin .tl-adm-brand { display: flex; align-items: flex-end; gap: 12px; padding: 0 20px; }
+.tl-admin .tl-adm-side .tl-logo { display: block; min-height: 0; padding: 0; border-radius: 0; }
+.tl-adm-brand small { font: 700 18px/1.4 var(--tl-font-display); opacity: 1; }
+.tl-admin .tl-adm-side ul { gap: 0; }
+.tl-admin .tl-adm-side ul a, .tl-adm-site { min-height: 46px; padding: 0 20px; border-radius: 0; font: 600 16px/1.4 var(--tl-font-display); }
+.tl-admin .tl-adm-side ul a:hover { background: #2a2225; text-decoration: none; }
+.tl-admin .tl-adm-side ul a[aria-current="page"] { background: #f0c3d2; color: #a00840; font-weight: 700; }
+.tl-admin .tl-adm-side :focus-visible { outline-offset: -3px; }
+.tl-admin .tl-adm-sources { margin: 0 20px; padding-inline: 0; font-size: 14px; }
+.tl-admin .tl-adm-foot { gap: 8px; }
+.tl-admin .tl-adm-foot > .tl-adm-site { padding: 0 20px; }
+.tl-admin .tl-adm-foot form { padding: 0 20px; }
+.tl-signout { border-radius: 0; }
+.tl-admin .tl-adm-main { gap: 24px; padding-top: 24px; }
+
+/* ---------- Titles and tabs ---------- */
+.tl-admin .tl-dash-title, .tl-admin .tl-kw-title, .tl-admin .tl-dq-title { font: 700 36px/1.4 var(--tl-font-display); }
+.tl-admin .tl-kw-title em, .tl-admin .tl-dq-title em { font-weight: 700; }
+.tl-admin .tl-dash-head { gap: 4px; }
+.tl-admin .tl-mk-tabs { border-bottom: 3px solid var(--tl-ink); }
+.tl-admin .tl-mk-tabs a { min-height: 40px; padding: 0 12px; border-bottom: 0; font: 600 15px/1.4 var(--tl-font-display); color: var(--tl-ink); }
+.tl-admin .tl-mk-tabs a:hover { background: var(--nav-on); color: var(--nav-on-ink); }
+.tl-admin .tl-mk-tabs a[aria-current="page"] { background: var(--tl-brand); color: #fff; }
+
+/* ---------- Boxes: white, hairline border, brand title tab on a black rule ---------- */
+.tl-admin .tl-dash { gap: 24px; }
+.tl-admin .tl-dash-block:not(.tl-se-layout > *), .tl-admin .tl-kw-section, .tl-admin .tl-do-block, .tl-admin .tl-dq-hour, .tl-admin .tl-se-layout > * { padding: 16px; border: 1px solid var(--tl-rule-soft); background: var(--tl-paper); }
+.tl-admin .tl-dash-block > .tl-dash-h2, .tl-admin .tl-kw-section > .tl-kw-label, .tl-admin .tl-dq-hour > h2 { position: relative; width: 100%; margin: 0; padding: 0 0 6px; border-bottom: 3px solid var(--tl-ink); font: 700 20px/1.45 var(--tl-font-display); }
+.tl-admin .tl-kw-section > .tl-dash-row:first-child, .tl-admin .tl-dash-block > .tl-dash-row:first-child, .tl-admin .tl-do-blockhead { padding-bottom: 8px; border-bottom: 3px solid var(--tl-ink); }
+.tl-admin .tl-kw-section > .tl-dash-row .tl-kw-label, .tl-admin .tl-do-blockhead h2, .tl-admin .tl-dash-h2 { font: 700 20px/1.45 var(--tl-font-display); }
+.tl-admin .tl-do-blockhead { padding-bottom: 6px; align-items: center; }
+.tl-admin :is(.tl-dash-block > .tl-dash-h2, .tl-kw-section > .tl-kw-label, .tl-do-blockhead h2, .tl-dq-hour > h2)::before { content: ""; display: inline-block; width: 10px; height: 22px; margin-right: 10px; background: var(--tl-brand); vertical-align: -4px; flex: none; }
+.tl-admin .tl-dq-hour > h2::before { align-self: center; margin-right: 0; }
+.tl-admin .tl-dq-rows { border-top: 0; }
+.tl-admin .tl-dq-row:last-child { border-bottom: 0; }
+.tl-admin .tl-feedhead { border-bottom: 3px solid var(--tl-ink); padding-bottom: 10px; }
+.tl-admin .tl-kw-aside { background: var(--tl-paper); border: 1px solid var(--tl-rule-soft); border-top: 5px solid var(--tl-brand); padding: 16px; }
+.tl-admin .tl-kw-bottom, .tl-admin .tl-se-layout, .tl-admin .tl-mk-layout { gap: 24px; }
+
+/* ---------- Numbers ---------- */
+.tl-admin .tl-dash-stat { border-top: 5px solid var(--tl-brand); }
+.tl-admin .tl-dash-stat-num, .tl-admin .tl-kw-stat strong, .tl-admin .tl-do-kpis strong { font: 700 30px/1.4 var(--tl-font-display); }
+.tl-admin .tl-kw-stat, .tl-admin .tl-do-kpis > div { padding: 16px; background-color: var(--tl-paper); }
+.tl-admin .tl-do-kpis > div:not([data-tone="solid"]) { border-top: 5px solid var(--tl-ink); }
+.tl-admin .tl-do-kpis [data-tone="solid"], .tl-admin .tl-kw-stat-google { background: #c40a4b; }
+.tl-admin .tl-do-kpis em { color: var(--tl-ink-muted); }
+.tl-admin .tl-do-kpis [data-tone="solid"] em { color: #ffe306; }
+.tl-admin .tl-kw-stat-top { background: #ffe306; color: #000; }
+.tl-admin .tl-dash-rank { min-width: 34px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: #ffe306; color: #c40a4b; font: 400 13px/1 var(--font-michroma), var(--tl-font-sans); }
+.tl-admin .tl-dash-top { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); column-gap: 32px; }
+
+/* ---------- Tables ---------- */
+.tl-admin .tl-dash-table, .tl-admin .tl-do-table table { font-size: 14px; line-height: 1.55; }
+/* the hidden labels inside a table must scroll with it, or they widen the page on phones */
+.tl-admin .tl-do-table, .tl-admin .tl-dash-table { position: relative; }
+.tl-admin .tl-dash-table thead th, .tl-admin .tl-do-table th { background: var(--tl-paper-raised); color: var(--tl-ink); font: 700 13px/1.4 var(--tl-font-sans); padding-block: 10px; vertical-align: middle; }
+.tl-admin .tl-dash-table tbody tr:hover, .tl-admin .tl-do-table tbody tr:hover { background: color-mix(in srgb, var(--pink) 45%, transparent); }
+.tl-admin .tl-dash-table tr.tl-dash-selected, .tl-admin .tl-rs-pick.tl-dash-selected { background: var(--pink); }
+.tl-admin .tl-dash-table .tl-dash-linkbtn { min-height: 32px; }
+
+/* ---------- Buttons, pills, fields: square, headline font ---------- */
+.tl-admin .tl-btn, .tl-login .tl-btn { border-radius: 0; font: 700 15px/1.4 var(--tl-font-display); padding: 8px 18px; }
+.tl-admin .tl-btn:not(.tl-btn-solid, .tl-btn-link) { border: 1px solid var(--tl-ink); background: var(--tl-paper); color: var(--tl-ink); }
+.tl-admin .tl-btn:not(.tl-btn-solid, .tl-btn-link):not(:disabled):hover { background: #000; color: #fff; }
+.tl-admin a.tl-btn-solid, .tl-admin .tl-btn-solid, .tl-login .tl-btn-solid { background: var(--tl-brand); color: #fff; }
+.tl-admin .tl-btn-solid:not(:disabled):hover, .tl-login .tl-btn-solid:not(:disabled):hover { background: #000; color: #fff; }
+.tl-admin .tl-dq-sm { padding: 6px 12px; font-size: 14px; }
+.tl-admin .tl-kw-btn, .tl-admin .tl-pg-chip, .tl-admin .tl-dq-chip, .tl-admin .tl-pc-chip, .tl-admin .tl-pc-when, .tl-admin .tl-dq-cta-btn, .tl-admin .tl-dq-pause { border-radius: 0; font-family: var(--tl-font-display); font-weight: 600; font-size: 14px; }
+.tl-admin .tl-kw-btn[aria-pressed="true"] { background: #000; border-color: #000; color: #fff; }
+.tl-admin .tl-dq-cta-btn:hover { background: #000; color: #fff; }
+.tl-admin .tl-dash-pill, .tl-admin .tl-dq-pill, .tl-admin .tl-do-pill, .tl-admin .tl-pg-status, .tl-admin .tl-dq-preview, .tl-admin .tl-kw-badge, .tl-admin .tl-rs-tier { border-radius: 0; }
+.tl-admin .tl-dash-pill-live, .tl-admin .tl-rs-tier-high { background: #ffe306; color: #000; }
+.tl-admin .tl-dq-pill[data-state="posting"], .tl-admin .tl-dq-pill[data-state="waiting"] { background: #ffdfea; color: #000; }
+.tl-admin .tl-dq-pill[data-state="failed"] { background: #f4a09c; }
+.tl-admin .tl-dq-dot { background: #ffe306; box-shadow: none; }
+.tl-admin .tl-dq-dot[data-paused="true"] { background: #f4a09c; }
+.tl-admin .tl-do-live { border-radius: 0; justify-self: start; width: fit-content; }
+.tl-admin .tl-input, .tl-login .tl-input { border-radius: 0; }
+
+/* ---------- Notices and setup guide ---------- */
+.tl-admin .tl-do-setup-done { background: #fff6bf; color: #000; }
+.tl-admin .tl-do-setup, .tl-admin .tl-do-setup-steps { background-color: var(--tl-paper); }
+.tl-admin li[data-state="next"] .tl-do-setup-dot { box-shadow: none; }
+.tl-admin .tl-do-alert .tl-btn { background: #fff; color: #000; border-color: #000; }
+
+/* ---------- Cards ---------- */
+.tl-admin .tl-pg-card, .tl-admin .tl-pg-edit, .tl-admin .tl-pg-settings, .tl-admin .tl-pg-thumb, .tl-admin .tl-pg-tabs, .tl-admin .tl-pg-tabs button, .tl-admin .tl-pg-text, .tl-admin .tl-pg-field input, .tl-admin .tl-pg-image, .tl-admin .tl-pg-image img { border-radius: 0; }
+.tl-admin .tl-pg-card { border-width: 1px; }
+.tl-admin .tl-pg-card[aria-pressed="true"] { border-color: var(--tl-brand); background: var(--pink); }
+.tl-admin .tl-pg-tabs button[aria-selected="true"] { background: #000; color: #fff; }
+.tl-admin .tl-da-card, .tl-admin .tl-ff-item, .tl-admin .tl-pc-card, .tl-admin .tl-pc-dup, .tl-admin .tl-rs-card, .tl-admin .tl-rs-pick { background: var(--tl-paper); }
+.tl-admin .tl-da-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.tl-admin .tl-da-top { flex-wrap: wrap; }
+.tl-admin .tl-da-who { min-width: 0; }
+.tl-admin .tl-da-who b { overflow-wrap: anywhere; }
+.tl-admin .tl-sp-page { max-width: none; }
+
+/* ---------- Sign-in ---------- */
+.tl-login-about { background: #000; color: #fff; border-top: 5px solid var(--tl-brand); }
+.tl-login-about .tl-adm-brand { display: flex; align-items: flex-end; gap: 14px; margin-top: calc(-1 * var(--tl-space-7)); }
+.tl-login-about .tl-login-headline { font: 700 48px/1.35 var(--tl-font-display); }
+.tl-login-about .tl-login-headline em { color: #ffe306; font-weight: 700; }
+.tl-login-main { background: linear-gradient(var(--pink), transparent); }
+.tl-login-box { padding: 24px; background: var(--tl-paper); border: 1px solid var(--tl-rule-soft); border-top: 5px solid var(--tl-brand); }
+.tl-login-notice { background: #fff6bf; }
+.tl-login-notice a { color: #a00840; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .tl-adm-sample { padding-inline: 16px; font-size: 13px; }
+  .tl-admin .tl-adm { background: none; }
+  .tl-admin .tl-adm-side { padding: 0 16px; gap: 8px; }
+  .tl-admin .tl-adm-brand { padding: 0; }
+  .tl-admin .tl-adm-side .tl-logo img { width: 48px !important; }
+  .tl-admin .tl-adm-side ul a { padding: 0 12px; min-height: 44px; font-size: 15px; }
+  .tl-admin .tl-adm-side ul a[aria-current="page"] { box-shadow: none; }
+  .tl-admin .tl-adm-foot { display: flex; align-items: center; }
+  .tl-admin .tl-adm-foot form { padding: 0; }
+  .tl-admin .tl-adm-foot > .tl-adm-site { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; font-size: 14px; }
+  .tl-admin .tl-adm-main { padding-top: 16px; gap: 16px; }
+  .tl-admin .tl-dash-title, .tl-admin .tl-kw-title, .tl-admin .tl-dq-title { font-size: 28px; }
+  /* one row of tabs that scrolls, instead of six rows */
+  .tl-admin .tl-mk-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tl-admin .tl-mk-tabs a { flex: none; white-space: nowrap; }
+  .tl-login-about .tl-adm-brand { margin-top: calc(-1 * var(--tl-space-5)); }
+  .tl-login-about .tl-login-headline { font-size: 26px; }
+}

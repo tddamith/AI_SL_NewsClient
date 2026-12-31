@@ -1,0 +1,40 @@
+/** Copy for the marketing screens (`/dashboard/marketing`). */
+export const marketing = {
+  tabsLabel: "Marketing sections",
+  tabs: [{ href: "/dashboard/marketing", label: "Overview" }, { href: "/dashboard/marketing/share", label: "Share articles" }, { href: "/dashboard/marketing/social", label: "Social search" }],
+  unreachable: "Could not reach the article API. Start it, or check PUBLIC_API_URL.",
+  noArticles: "No published articles yet.",
+  loading: "Loading…",
+  overview: {
+    metaTitle: "Marketing", kicker: "Growth", title: "Marketing", titleEm: "and audience",
+    published: "Published · 7 days", publishedNote: "From the article API",
+    notConnected: "Not connected",
+    kpis: ["Newsletter subscribers", "Open rate", "Social followers"],
+    latest: "Latest articles to share", share: "Share",
+    missing: "Not connected yet",
+    missingNote: "These parts of the design need a data source the site does not have. No sample figures are shown.",
+    sources: [
+      { name: "Campaigns, open and click rates", needs: "An email service. The signup form on the site does not store addresses yet." },
+      { name: "Newsletter subscriber growth", needs: "Stored signups from that email service." },
+      { name: "Traffic sources and audience by country", needs: "Analytics reporting access (for example the Google Analytics Data API). Tag Manager only sends data." },
+      { name: "Scheduled posts, content calendar and social followers", needs: "Publishing APIs for your social accounts, and a backend to hold the schedule." },
+      { name: "Top shared articles", needs: "Share and click tracking. Links from Share articles carry UTM tags, ready for analytics." },
+    ],
+  },
+  share: {
+    metaTitle: "Share articles", kicker: "Marketing", title: "Share", titleEm: "articles",
+    ready: "Articles ready to share", only: "Only published articles appear here.", compose: "Compose", text: "Post text",
+    defaultText: (headline: string) => `${headline}. Here’s what it means for you.`,
+    count: (n: number) => `${n} / 280 characters on X`,
+    link: "Link", linkNote: "Each platform gets its own utm_source tag.",
+    post: "Post to", open: "Open", copy: "Copy text and link", copied: "Copied", copyFailed: "Could not copy. Select the text and copy it yourself.",
+    textHint: { x: "Text and link are filled in.", facebook: "Facebook takes the link only. Copy the text first.", linkedin: "LinkedIn takes the link only. Copy the text first.", instagram: "Instagram has no web share. Copy, then post from the app." },
+    note: "Posting happens on each platform, signed in as you. This screen does not post, schedule or record shares.",
+  },
+  social: {
+    metaTitle: "Social search", kicker: "Marketing", title: "Social", titleEm: "search",
+    article: "Article", none: "No article", query: "Keywords and hashtags", results: "Search on each platform", links: "Who linked this article", open: "Search",
+    note: "Results open on each platform. Showing posts, mention counts or sentiment here would need each platform’s search API.",
+    empty: "Enter keywords to search.",
+  },
+} as const;

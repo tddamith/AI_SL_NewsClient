@@ -1,0 +1,63 @@
+/* Tailwind without preflight: the design system (components.css) owns its own base styles. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../styles/tokens.css"; /* generated: npm run tokens */
+@import "../styles/components.css";
+@import "../styles/theme.css"; /* the Figma look, on top of the component layout */
+@import "../styles/admin.css"; /* the same look on the admin screens */
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+/* No horizontal scrollbar on the page (mobile or desktop): stray overflow is clipped, and inner scrollers (nav, ticker, tables) scroll by touch/trackpad without a visible bar. */
+html, body { max-width: 100%; overflow-x: clip; }
+*::-webkit-scrollbar:horizontal { display: none; height: 0; }
+.tl-dash-scroll, .tl-nav-list, .tl-ticker-viewport { scrollbar-width: none; }
+body {
+  margin: 0;
+  background: var(--tl-paper);
+  color: var(--tl-ink);
+  font-family: var(--tl-font-sans);
+  font-size: var(--tl-text-body-sm-size);
+  line-height: var(--tl-text-body-sm-line);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.tl-container { max-width: var(--tl-container-max); margin-inline: auto; }
+.tl-prose, .tl-measure { max-width: var(--tl-measure); }
+/* Scores, stats and volumes use tabular numerals */
+.tabular, .tl-chip, .tl-score-num, .tl-fixture-pts, .tl-stat-num, .tl-mast-stat-num, .tl-trending-rank { font-variant-numeric: tabular-nums; }
+
+/* ---------- Global rules (brand book) ---------- */
+/* No shadows anywhere: structure comes from lines, not depth. */
+*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+
+/* 2px focus ring, 3px offset, on every interactive element. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: var(--tl-stroke-rule) solid var(--tl-focus);
+  outline-offset: 3px;
+}
+
+/* Touch targets of at least 44px on controls (inline text links are exempt). */
+:where(button, input:not([type="checkbox"], [type="radio"]), select, textarea, .tl-btn, .tl-icon-btn) { min-height: 44px; }
+:where(button, .tl-icon-btn) { min-width: 44px; }
+
+/* All motion off for people who ask. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Ads: under bp-md use mobile sizes only and drop the half page; at/above it use the desktop sizes instead (design system AdSlot rules). */
+@media (max-width: 900px) { .tl-ad-halfpage, .tl-ad-billboard, .tl-ad-leaderboard, .tl-ad-rectangle { display: none; } }
+@media (min-width: 901px) { .tl-ad-mobile, .tl-ad-mobile-banner { display: none; } }
+
+/* Top-of-page ad (src/components/public/SiteBanners.tsx, every page, under the nav/ticker). */
+.tl-top-ad { margin-top: 20px; }
+
+/* Round country flag (local extension, see Flag.tsx). The 3:2 SVG is cropped to fill the circle. */
+.tl-flag { display: inline-flex; flex: none; overflow: hidden; border-radius: var(--tl-radius-pill); border: var(--tl-stroke-hair) solid var(--tl-rule-soft); background: var(--tl-media); }
+.tl-flag svg { display: block; width: 100%; height: 100%; }
+.tl-flag-code { margin: auto; font: 600 12px/1 var(--tl-font-sans); color: var(--tl-ink); }
+.tl-flag-inline { border-radius: var(--tl-radius-sm); vertical-align: -2px; margin-right: 6px; }
+
+/* Country sections: "Load more" row under the infinite-scroll list */
+.tl-trend-more-wrap { display: flex; justify-content: center; padding: var(--tl-space-4) 0; }

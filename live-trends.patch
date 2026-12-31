@@ -1,0 +1,168 @@
+diff --git a/.env.example b/.env.example
+index e995a1d..94761f3 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,6 +1,7 @@
+ # Public site
+ NEXT_PUBLIC_SITE_URL=https://your-domain.example      # canonical URLs, sitemaps, RSS and JSON-LD all derive from this: set it to the real domain
+ # Leave PUBLIC_API_URL and TRENDS_BACKEND_URL empty to run on the built-in sample stories (search engines are then kept out).
++# LIVE_TRENDS=1                                         # no API yet: real Google Trends searches and headlines instead of the sample stories
+ PUBLIC_API_URL=                                         # FastAPI base (public read-only API: /api/public/v1). Falls back to TRENDS_BACKEND_URL.
+ NEWS_API_URL=                                           # published articles in the StoryContent shape used by /news/[slug]
+ YOUTUBE_API_KEY=                                        # optional: YouTube Data API v3 key (free) for the home "Trending on social" video block
+diff --git a/README.md b/README.md
+index 4c6c5b7..f02f815 100644
+--- a/README.md
++++ b/README.md
+@@ -11,6 +11,12 @@ npm run dev      # http://localhost:3000
+ 
+ With no settings the site runs on sample stories, search counts, scores and prices (`src/lib/sample.ts`), shows a yellow notice, and tells search engines to stay out. That stops as soon as an API address is set.
+ 
++## Show real trending articles (no API needed)
++
++Put `LIVE_TRENDS=1` in `.env.local` and restart. The sample stories are replaced by the live Google Trends searches for each country, Sri Lanka first, as on BuzzWhy: `/`, `/trending/lk`, `/country/lk` (Sri Lanka only, most searched first), and an article page for every headline. The list refreshes about every 10 minutes. Headlines stay in the publisher's own language, and each page links to the original report.
++
++Optional: `ANTHROPIC_API_KEY` in the same file adds a "why it is trending" text in Sinhala to each article page (paid per use, `src/lib/why-trending.ts`). Without it the page shows a short standard text. Countries and their order: `src/content/countries.ts`.
++
+ ## Connect real data
+ 
+ 1. Copy `.env.example` to `.env.local`.
+diff --git a/src/app/country/[country]/view.tsx b/src/app/country/[country]/view.tsx
+index 25ea950..c1f76c1 100644
+--- a/src/app/country/[country]/view.tsx
++++ b/src/app/country/[country]/view.tsx
+@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
+ import { ArticleListPage } from "@/components/public/ArticleListPage";
+ import { PageChrome } from "@/components/public/PageChrome";
+ import { countryByCode, publicCopy as t } from "@/content/public";
++import { getTrendRows } from "@/lib/news-list";
+ import { getArticles } from "@/lib/public-api";
+ import { listMetadata } from "@/lib/seo";
+ 
+@@ -17,7 +18,7 @@ export async function countryMetadata(country: string, page: number): Promise<Me
+ async function List({ country, page }: { country: string; page: number }) {
+   const c = countryByCode(country);
+   if (!c) notFound();
+-  return <ArticleListPage h1={t.country.title(c.name)} path={`/country/${c.code.toLowerCase()}`} page={page} query={{ country: c.code }} description={t.country.description(c.name)} empty={t.country.empty}
++  return <ArticleListPage h1={t.country.title(c.name)} path={`/country/${c.code.toLowerCase()}`} page={page} query={{ country: c.code }} description={t.country.description(c.name)} empty={t.country.empty} trends={await getTrendRows(page, c.code)}
+     extra={<p><Link href={`/trending/${c.code.toLowerCase()}`}>{t.country.trendingLink(c.name)}</Link></p>}
+     crumbs={[{ name: t.breadcrumb.home, path: "/" }, { name: t.breadcrumb.news, path: "/news" }, { name: c.name }]} />;
+ }
+diff --git a/src/app/news/[slug]/page.tsx b/src/app/news/[slug]/page.tsx
+index f503351..c8f6a9a 100644
+--- a/src/app/news/[slug]/page.tsx
++++ b/src/app/news/[slug]/page.tsx
+@@ -17,7 +17,8 @@ import { StoryView, hasStory, storyMetadata } from "./StoryView";
+ type Props = { params: Promise<{ slug: string }> };
+ 
+ export async function generateStaticParams() {
+-  return (await getAllStories()).map((s) => ({ slug: s.slug }));
++  const slugs = (await getAllStories()).map((s) => ({ slug: s.slug }));
++  return slugs.length ? slugs : [{ slug: "latest" }]; // Next.js needs at least one; before the first story is published this one is "not found"
+ }
+ 
+ export async function generateMetadata({ params }: Props): Promise<Metadata> {
+diff --git a/src/components/public/ArticleListPage.tsx b/src/components/public/ArticleListPage.tsx
+index e219ebf..968667d 100644
+--- a/src/components/public/ArticleListPage.tsx
++++ b/src/components/public/ArticleListPage.tsx
+@@ -1,22 +1,26 @@
+ import { notFound } from "next/navigation";
+ import { Breadcrumbs } from "@/components/public/Breadcrumbs";
+ import { JsonLd } from "@/components/seo/JsonLd";
+-import { SideNav } from "@/components/trendline";
++import { ArticleCard, SideNav } from "@/components/trendline";
+ import { publicCopy as t, categoryByApi } from "@/content/public";
+ import { fmtDate } from "@/lib/format";
+ import { getArticles, getCategories, getCountries, type ArticleQuery } from "@/lib/public-api";
++import type { NewsList } from "@/lib/news-list";
+ import { breadcrumbLd, collectionLd, type Crumb } from "@/lib/seo";
+ import { ArticleGrid } from "./ArticleGrid";
+ import { Pagination } from "./Pagination";
+ 
+-interface Props { h1: string; lede?: string; path: string; page: number; query: ArticleQuery; crumbs: Crumb[]; description: string; empty: string; extra?: React.ReactNode }
++interface Props { h1: string; lede?: string; path: string; page: number; query: ArticleQuery; crumbs: Crumb[]; description: string; empty: string; extra?: React.ReactNode;
++  /** Live trend headlines, shown while there are no published stories for this list. */ trends?: NewsList }
+ 
+ /** One paginated story list with breadcrumb, sidebar (categories/countries), pager and JSON-LD. Used by /news, /category/[slug] and /country/[country]. */
+-export async function ArticleListPage({ h1, lede, path, page, query, crumbs, description, empty, extra }: Props) {
++export async function ArticleListPage({ h1, lede, path, page, query, crumbs, description, empty, extra, trends }: Props) {
+   const [data, categories, countries] = await Promise.all([getArticles({ ...query, page, page_size: 12 }), getCategories(), getCountries()]);
+-  if (page > 1 && (!data || page > data.pages)) notFound();                       // no such page: a real 404, not a thin duplicate
++  const live = !data?.total && trends?.items.length ? trends : null;
++  const pages = live?.pages ?? data?.pages ?? 1;
++  if (page > 1 && page > pages) notFound();                       // no such page: a real 404, not a thin duplicate
+   const items = data?.items ?? [];
+-  const ld = { "@context": "https://schema.org", "@graph": [collectionLd(h1, page > 1 ? `${path}?page=${page}` : path, description, items.map((a) => ({ name: a.headline, path: `/news/${a.slug}` }))), breadcrumbLd(crumbs)] };
++  const ld = { "@context": "https://schema.org", "@graph": [collectionLd(h1, page > 1 ? `${path}?page=${page}` : path, description, live ? live.items.map((a) => ({ name: a.title, path: a.href })) : items.map((a) => ({ name: a.headline, path: `/news/${a.slug}` }))), breadcrumbLd(crumbs)] };
+ 
+   return (
+     <>
+@@ -29,8 +33,9 @@ export async function ArticleListPage({ h1, lede, path, page, query, crumbs, des
+             {lede ? <p className="tl-note">{lede}</p> : null}
+             {extra}
+           </header>
+-          {items.length ? <ArticleGrid items={items} fmt={fmtDate} /> : <p className="tl-note">{empty}</p>}
+-          <Pagination path={path} page={page} pages={data?.pages ?? 1} />
++          {live ? live.items.map((a) => <ArticleCard key={a.key} variant="row" mediaEnd kicker={a.kicker} tone={a.tone} title={a.title} date={a.date} excerpt={a.excerpt} href={a.href} image={a.image} imageAlt={a.imageAlt} />)
++            : items.length ? <ArticleGrid items={items} fmt={fmtDate} /> : <p className="tl-note">{empty}</p>}
++          <Pagination path={path} page={page} pages={pages} />
+         </div>
+         <aside className="tl-stack" aria-label={t.sidebar.label} style={{ gap: 32 }}>
+           {categories.length ? <SideNav title={t.sidebar.categories} items={categories.map((c) => { const web = categoryByApi(c.slug); return { label: c.name, meta: String(c.count), href: `/category/${web?.slug ?? c.slug}` }; })} /> : null}
+diff --git a/src/config/site.ts b/src/config/site.ts
+index 8cd1a18..e25a879 100644
+--- a/src/config/site.ts
++++ b/src/config/site.ts
+@@ -27,5 +27,8 @@ export const site = {
+   ],
+ };
+ 
+-/** No API address set: pages show the sample stories in content/sample.ts, with a notice, and nothing is indexed. */
+-export const SAMPLE = !(process.env.PUBLIC_API_URL || process.env.TRENDS_BACKEND_URL);
++/**
++ * Pages show the sample stories in lib/sample.ts, with a notice, and nothing is indexed. Setting an API address ends this,
++ * and so does LIVE_TRENDS=1: real Google Trends searches and headlines with no API (your own articles still need one).
++ */
++export const SAMPLE = !(process.env.PUBLIC_API_URL || process.env.TRENDS_BACKEND_URL || process.env.LIVE_TRENDS === "1");
+diff --git a/src/lib/auth.ts b/src/lib/auth.ts
+index dfd43df..2287ca9 100644
+--- a/src/lib/auth.ts
++++ b/src/lib/auth.ts
+@@ -1,5 +1,3 @@
+-import { SAMPLE } from "@/config/site";
+-
+ /**
+  * Admin sign-in. The rules (emailed code, authenticator code, sessions) live in the API: /api/v1/admin-auth/*.
+  * This file is the website's server-side client; the browser only holds opaque tokens in httpOnly cookies. See docs/admin-auth.md.
+@@ -40,7 +38,7 @@ export async function authConfigured(): Promise<boolean> {
+ }
+ 
+ /** No API at all: the admin screens show invented data (lib/sample-admin.ts) with a notice. Setting the API address or its key ends this. */
+-export const adminSample = () => SAMPLE && !process.env.TRENDS_BACKEND_API_KEY;
++export const adminSample = () => !(process.env.PUBLIC_API_URL || process.env.TRENDS_BACKEND_URL || process.env.TRENDS_BACKEND_API_KEY);
+ /** Sample screens hold nothing private, so ADMIN_SAMPLE=1 may open them on a production build (a demo). It does nothing once an API is set. */
+ const sampleOpen = () => adminSample() && process.env.ADMIN_SAMPLE === "1";
+ 
+diff --git a/src/lib/news-list.ts b/src/lib/news-list.ts
+index 282eb9d..db405d2 100644
+--- a/src/lib/news-list.ts
++++ b/src/lib/news-list.ts
+@@ -22,10 +22,16 @@ export async function getNewsList(page: number): Promise<NewsList> {
+       items: published.items.map((a) => ({ key: a.slug, kicker: a.category, tone: a.breaking ? "live" : "default", title: a.headline, date: when(a.published_at), excerpt: a.excerpt, href: `/news/${a.slug}`, image: a.featured_image?.url, imageAlt: a.featured_image?.alt ?? a.headline })),
+     };
+   }
++  return getTrendRows(page);
++}
++
++/** Headlines behind the live searches: every country newest first, or one country's (`code`) in order of searches. */
++export async function getTrendRows(page: number, code?: string): Promise<NewsList> {
+   const seen = new Set<string>();
+   const all = (await getCountryTrends())
++    .filter((c) => !code || c.code === code)
+     .flatMap((c) => c.trends.flatMap((t) => t.news.map((n) => ({ c, t, n }))))
+-    .sort((a, b) => b.t.publishedAt - a.t.publishedAt)
++    .sort((a, b) => (code ? b.t.traffic - a.t.traffic : 0) || b.t.publishedAt - a.t.publishedAt)
+     .filter(({ n }) => (seen.has(n.href) ? false : (seen.add(n.href), true)));
+   const start = (page - 1) * NEWS_PAGE_SIZE;
+   return {
